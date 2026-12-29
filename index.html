@@ -89,7 +89,7 @@ summary::-webkit-details-marker{display:none}
 details[open]>summary>.seta{transform:rotate(180deg)}
 .dentro{padding:0 16px 8px}
 dl div{display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-top:1px solid var(--linha);font-size:15px}
-dt{color:var(--cinza);flex:none} dd{font-weight:700;text-align:right}
+dt{color:var(--cinza);flex:none} dd{font-weight:700;text-align:right}  dt small{display:block;font-size:13px}
 .sub{border-top:1px solid var(--linha)}
 .sub>summary{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-weight:700;color:var(--dinheiro);cursor:pointer;list-style:none}
 .sub .cx{padding-bottom:8px}
@@ -184,13 +184,13 @@ const sub=(t,h)=>`<details class="sub"><summary>${t}${seta}</summary><div class=
 function detalhe(o){
   const g=o.garantias?o.garantias.map(x=>`<div class="gar"><b>${esc(x.tipo)}</b><span>${esc(x.bem)}</span>${x.valor?`<span>${rs(x.valor)}</span>`:''}${x.obs?`<span>${esc(x.obs)}</span>`:''}</div>`).join('')
     :`<p class="nota">${o.andamento?'Entra quando a cédula for emitida.':'Em conferência na cédula.'}</p>`;
-  return `<div class="dentro"><dl>${l(o.renegociacao?'Valor renegociado':'Valor financiado',rs(o.valor))}${l('Banco',o.banco)}${l('Contrato',o.contrato)}${l('Contratado em',dt(o.data))}${l('Juros',o.taxa?String(o.taxa).replace('.',',').replace(/,0$/,'')+'% ao ano':'')}${l(o.renegociacao?'Programa':'Fazenda',o.fazenda)}</dl>
+  return `<div class="dentro"><dl>${l(o.renegociacao?'Valor renegociado':'Valor financiado',rs(o.valor))}${l('Banco',o.banco)}${l('Contrato',o.contrato)}${l('Contratado em',dt(o.data))}${l('Juros',o.taxa?String(o.taxa).replace('.',',').replace(/,0$/,'')+'% ao ano':'')}${o.renegociacao?l('Renegociação',o.programa):l('Fazenda',o.fazenda)}</dl>
   ${o.aditivo?sub('Prorrogação','<dl>'+l('Aditivo de',dt(o.aditivo))+(o.prorrogada?l('Parcela prorrogada',dt(o.prorrogada.venc))+l('Valor da parcela',rs(o.prorrogada.valor)):'')+(o.parcelas[0]?.pago?l('Entrada paga',rs(o.parcelas[0].valor)):'')+'</dl>'):''}
   ${sub('Garantia',g)}
-  ${o.parcelas.length?sub('Todas as parcelas','<dl>'+o.parcelas.map(p=>l(dt(p.venc)+(p.pago?' · paga':p.valor==null?' · juros':''),val(p.valor),p.pago?'pg':'')).join('')+'</dl>'+(o.nota?`<p class="nota">${esc(o.nota)}</p>`:'')):''}</div>`;
+  ${o.parcelas.length?sub('Todas as parcelas','<dl>'+o.parcelas.map(p=>l(dt(p.venc)+(p.pago?' · paga':'')+(p.juros?`<small>${p.juros===p.valor?'Só juros':'Juros de '+rs(p.juros)}</small>`:''),val(p.valor),p.pago?'pg':'')).join('')+'</dl>'+(o.nota?`<p class="nota">${esc(o.nota)}</p>`:'')):''}</div>`;
 }
 const linha=(o,s,v,selos='')=>`<details class="op" name="op"><summary><span><span class="t">${esc(o.titulo)}</span><span class="s">${s}</span>${selos}</span><span class="v">${v}</span>${seta}</summary>${detalhe(o)}</details>`;
-const selos=o=>(o.aditivo?'<span class="selo pro">Prorrogado</span>':'')+(o.renegociacao?'<span class="selo">Renegociado</span>':'')+(o.andamento?'<span class="selo and">Em contratação</span>':'');
+const selos=o=>(o.aditivo?'<span class="selo pro">Prorrogado</span>':'')+(o.renegociacao?`<span class="selo">${esc(o.programa)}</span>`:'')+(o.andamento?'<span class="selo and">Em contratação</span>':'');
 
 function desenha(){
   const q=new Date(D.quando);diaTela=new Date().toDateString();
@@ -205,8 +205,8 @@ function desenha(){
     const max=Math.max(1,...Object.values(soma)),px=ps[0],lst=ps.filter(p=>p.venc.startsWith(ano));
     if(px)h+=`<div class="prox"><div class="r"><span>Próximo pagamento</span><b>${prazo(px.venc)}</b></div><div class="grande">${val(px.valor)}</div><p>${dt(px.venc)} · ${esc(px.o.titulo)}<br>${esc(px.o.pessoa)} · ${esc(banco(px.o.banco))}</p></div>`;
     h+=`<div class="quadro"><div class="tot"><span>Total de ${ano}</span><b>${rs(soma[ano])}</b></div><div class="anos">${anos.map(a=>`<button class="ano ${a===ano?'on':''}" data-a="${a}" aria-label="${a}: ${rs(soma[a])}"><i style="height:${Math.round(soma[a]/max*66)}px"></i><b>${a}</b></button>`).join('')}</div></div>`;
-    h+=`<h3>Vencimentos de ${ano}</h3>`+(lst.map(p=>linha(p.o,`${dt(p.venc)} · ${esc(p.o.pessoa)}`+(p.valor==null?'<br>Juros da carência':''),val(p.valor))).join('')||'<p class="nota">Nenhum vencimento neste ano.</p>');
-    h+='<p class="nota">Valores estimados com os juros. Nas renegociações aparece só o capital. O valor exato sai no extrato do banco.</p>';
+    h+=`<h3>Vencimentos de ${ano}</h3>`+(lst.map(p=>linha(p.o,`${dt(p.venc)} · ${esc(p.o.pessoa)}`+(p.o.renegociacao?'<br>'+esc(p.o.programa)+(p.juros===p.valor?' · só juros':''):''),val(p.valor))).join('')||'<p class="nota">Nenhum vencimento neste ano.</p>');
+    h+='<p class="nota">Valores estimados, já com os juros. O valor exato sai no extrato do banco.</p>';
   }else if(aba==='cont'){
     const f=(t,x)=>x.length?`<h3>${t} (${x.length})</h3>`+x.map(o=>linha(o,`${esc(o.pessoa)} · ${esc(banco(o.banco))}`,rs(o.valor),selos(o))).join(''):'';
     h=f('Contratos ativos',ops().filter(o=>!o.andamento))+f('Em contratação',ops().filter(o=>o.andamento));
