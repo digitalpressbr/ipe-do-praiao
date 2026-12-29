@@ -19,6 +19,7 @@
 :root{--verde:#1f4d3a;--dinheiro:#2f7d5b;--claro:#e6f1eb;--ouro:#d9ae45;--fundo:#f6f8f7;--papel:#fff;
   --tinta:#15231c;--cinza:#5a6860;--linha:#e2e7e4;--alerta:#a63a17;--alerta-f:#fbe9e2}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior-y:contain}
 html{background:#dfe5e1;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0 auto;max-width:480px;min-height:100dvh;background:var(--fundo);color:var(--tinta);position:relative;overflow-x:hidden;
   font:500 16px/1.45 Hanken,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
@@ -49,6 +50,8 @@ h1,h2,h3,p,dl,dd{margin:0}
 #instalar li::before{content:counter(n);width:26px;height:26px;border-radius:50%;background:var(--claro);color:var(--verde);font-weight:800;font-size:14px;display:grid;place-items:center}
 #instalar li svg{width:19px;height:19px;vertical-align:-4px;color:var(--dinheiro)}
 .leve{display:block;width:100%;text-align:center;padding:14px 0 0;font-weight:650;color:var(--dinheiro)}
+.puxa{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:30;transform:translate(-50%,-70px);background:var(--tinta);color:#fff;font-size:13.5px;font-weight:600;padding:8px 16px;border-radius:99px;white-space:nowrap;pointer-events:none}
+.puxa.solta{transition:transform .25s}
 .giro #atual::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ouro);margin-right:6px}
 
 /* topo */
@@ -151,6 +154,7 @@ nav svg{width:24px;height:24px} nav button.on{color:var(--dinheiro);font-weight:
 </section>
 
 <div id="app" hidden>
+  <div class="puxa" id="puxa" role="status"></div>
   <header class="topo"><svg class="marca" aria-hidden="true"><use href="#marca"/></svg><div><h2>Ipê do Praião</h2><small id="atual"></small></div></header>
   <div class="filtro" id="filtro"></div>
   <main id="lista"></main>
@@ -175,10 +179,10 @@ const banco=b=>b.replace(' Econômica Federal','');
 const seta='<svg class="seta" aria-hidden="true"><use href="#seta"/></svg>';
 const dias=s=>Math.round((new Date(s+'T00:00:00')-new Date().setHours(0,0,0,0))/864e5);
 const prazo=s=>{const n=dias(s);return n<0?'Vencida há '+(-n)+(n===-1?' dia':' dias'):n===0?'Vence hoje':n===1?'Amanhã':'Em '+n+' dias'};
-// guarda o menu aberto: puxar para atualizar recarrega a página e tem que voltar no mesmo lugar
+// guarda o menu aberto: se a página recarregar, volta no mesmo lugar (depois de 30 minutos, abre em Vencimentos)
 let pessoa='Todos',aba='prox',ano=null;
-try{const m=JSON.parse(sessionStorage.getItem('ipe_menu'))||{};if(['prox','cont','pago','imov'].includes(m.aba))aba=m.aba;pessoa=m.pessoa||pessoa;ano=m.ano||null}catch{}
-const guardaMenu=()=>{try{sessionStorage.setItem('ipe_menu',JSON.stringify({aba,pessoa,ano}))}catch{}};
+try{const m=JSON.parse(ler('ipe_menu'))||{};if(Date.now()-m.em<18e5&&['prox','cont','pago','imov'].includes(m.aba)){aba=m.aba;pessoa=!D||m.pessoa==='Todos'||D.pessoas.includes(m.pessoa)?m.pessoa:'Todos';ano=m.ano}}catch{}
+const guardaMenu=()=>gravar('ipe_menu',JSON.stringify({aba,pessoa,ano,em:Date.now()}));
 const ops=()=>D.ops.filter(o=>pessoa==='Todos'||o.pessoa===pessoa);
 const parc=pago=>ops().flatMap(o=>o.parcelas.filter(p=>p.pago===pago).map(p=>({...p,o}))).sort((a,b)=>a.venc<b.venc?-1:a.venc>b.venc?1:0);
 const l=(a,b,c='')=>b?`<div class="${c}"><dt>${a}</dt><dd>${esc(b)}</dd></div>`:'';
@@ -238,20 +242,52 @@ async function rpc(nome,corpo){
     return await r.json();
   }finally{clearTimeout(t)}
 }
-function abrirApp(){$('#capa').hidden=true;$('#app').hidden=false;desenha()}
+function abrirApp(){
+  $('#capa').hidden=true;$('#app').hidden=false;
+  const lst=()=>[...document.querySelectorAll('#lista details')],ab=lst().map(e=>e.open),y=scrollY;
+  desenha();
+  const nv=lst();if(ab.length===nv.length)nv.forEach((e,i)=>{e.open=ab[i]});
+  scrollTo(0,y);
+}
 function sair(aviso){chave=null;D=null;gravar(K,null);gravar(G,null);$('#app').hidden=true;$('#capa').hidden=false;telaCapa();$('#erro').textContent=aviso||''}
 async function atualizar(){
   if(!chave||ocupado)return;
-  ocupado=true;document.body.classList.add('giro');
+  let certo=true;ocupado=true;document.body.classList.add('giro');
   try{
     const r=await rpc('ipe_dados',{p_chave:chave,p_versao:D?D.versao:null});
     if(r===null)return sair('Acesso encerrado. Peça um código novo ao escritório.');
     if(r.dados){D={...r.dados,versao:r.versao,quando:r.atualizado_em};gravar(G,JSON.stringify(D));abrirApp()}
     else if(D&&($('#app').hidden||diaTela!==new Date().toDateString()))abrirApp();
   }catch{
+    certo=false;
     if(D){if($('#app').hidden)abrirApp();$('#atual').textContent='Sem internet. Mostrando a última atualização.';diaTela=''}
     else{$('#login').hidden=true;$('#capa p').textContent='Sem internet. Tentando de novo...'}
   }finally{ocupado=false;document.body.classList.remove('giro')}
+  return certo;
+}
+// puxar para baixo: busca os dados sem recarregar a página, então o menu, a pessoa e o que está aberto não mudam
+{
+  const p=$('#puxa'),LIM=70;let y0=null,x0=0,d=0,preso=false;
+  const mostra=(t,y)=>{p.textContent=t;p.style.transform=`translate(-50%,${y}px)`},some=()=>{p.classList.add('solta');p.style.transform=''};
+  addEventListener('touchstart',e=>{y0=!$('#app').hidden&&!preso&&scrollY<=0&&e.touches.length===1?e.touches[0].clientY:null;x0=e.touches[0].clientX;d=0},{passive:true});
+  addEventListener('touchmove',e=>{
+    if(y0===null)return;
+    const y=e.touches[0].clientY-y0,x=Math.abs(e.touches[0].clientX-x0);
+    if(!d&&(y<=0||x>y)){if(y<-6||x>6)y0=null;return}
+    if(e.cancelable)e.preventDefault();
+    d=Math.max(1,y);p.classList.remove('solta');mostra(d>LIM?'Solte para atualizar':'Puxe para atualizar',Math.min(d*.6,56)-48);
+  },{passive:false});
+  const fim=async e=>{
+    if(y0===null)return;
+    y0=null;if(e.type==='touchcancel'||d<=LIM)return some();
+    preso=true;guardaMenu();p.classList.add('solta');mostra('Atualizando...',8);
+    navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
+    const ini=Date.now();while(ocupado&&Date.now()-ini<16000)await new Promise(r=>setTimeout(r,100));
+    const ok=await atualizar();
+    if(D)mostra(ok?'Informações atualizadas':'Sem internet agora',8);
+    setTimeout(()=>{some();preso=false},1300);
+  };
+  addEventListener('touchend',fim);addEventListener('touchcancel',fim);
 }
 // abriu, voltou para a tela, voltou a internet: atualiza na hora; com a tela aberta, a cada 20 segundos
 const visivel=()=>document.visibilityState==='visible';
@@ -297,7 +333,7 @@ atualizar();
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const tinha=!!navigator.serviceWorker.controller;let foi=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!foi){foi=true;location.reload()}});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!foi){foi=true;if(D)guardaMenu();location.reload()}});
 }
 </script>
 </body>
