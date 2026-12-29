@@ -64,7 +64,9 @@ h1,h2,h3,p,dl,dd{margin:0}
 .filtro button{white-space:nowrap;padding:8px 14px;border-radius:20px;background:var(--fundo);font-weight:650;font-size:15px;color:var(--cinza)}
 .filtro button.on{background:var(--dinheiro);color:#fff}
 
-main{padding:16px 20px calc(env(safe-area-inset-bottom) + 100px)}
+main{padding:16px 20px 0}
+#app .dp{margin:0;padding:30px 20px calc(env(safe-area-inset-bottom) + 96px);font-size:12px;font-weight:500;gap:7px}
+#app .dp img{width:22px;height:22px}
 main h3{font-size:16px;font-weight:750;margin:24px 2px 10px}
 .prox{background:var(--claro);color:var(--verde);border-radius:18px;padding:18px 20px 20px}
 .prox .r{display:flex;justify-content:space-between;align-items:center;font-weight:650}
@@ -158,6 +160,7 @@ nav svg{width:24px;height:24px} nav button.on{color:var(--dinheiro);font-weight:
   <header class="topo"><svg class="marca" aria-hidden="true"><use href="#marca"/></svg><div><h2>Ipê do Praião</h2><small id="atual"></small></div></header>
   <div class="filtro" id="filtro"></div>
   <main id="lista"></main>
+  <footer class="dp"><img alt=""><span>Desenvolvido por Digital Press BR</span></footer>
   <nav>
     <button data-t="prox"><svg aria-hidden="true"><use href="#i-prox"/></svg>Vencimentos</button>
     <button data-t="cont"><svg aria-hidden="true"><use href="#i-cont"/></svg>Contratos</button>
@@ -170,6 +173,7 @@ nav svg{width:24px;height:24px} nav button.on{color:var(--dinheiro);font-weight:
 const URL_SB='https://hadbqjgfqfokutltiqra.supabase.co',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhZGJxamdmcWZva3V0bHRpcXJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk0NTQyMTMsImV4cCI6MjEwNTAzMDIxM30.LnEtw-GTzmjioatG0O1VVztxkhVs8szXCgpJFt1ef0w',K='ipe_chave',G='ipe_dados',$=s=>document.querySelector(s);
 const ler=k=>{try{return localStorage.getItem(k)}catch{return null}},gravar=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 let D=null,chave=ler(K),ocupado=false,diaTela='';
+$('#app .dp img').src=$('#capa .dp img').src;   // a mesma logomarca da capa, no fim de todas as páginas
 try{D=JSON.parse(ler(G))}catch{}
 const rs=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const val=v=>v==null?'A confirmar':rs(v),ha=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4})+' ha';
