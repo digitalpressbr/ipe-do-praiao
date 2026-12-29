@@ -155,7 +155,7 @@ nav svg{width:24px;height:24px} nav button.on{color:var(--dinheiro);font-weight:
   <div class="filtro" id="filtro"></div>
   <main id="lista"></main>
   <nav>
-    <button data-t="prox"><svg aria-hidden="true"><use href="#i-prox"/></svg>Próximos</button>
+    <button data-t="prox"><svg aria-hidden="true"><use href="#i-prox"/></svg>Vencimentos</button>
     <button data-t="cont"><svg aria-hidden="true"><use href="#i-cont"/></svg>Contratos</button>
     <button data-t="pago"><svg aria-hidden="true"><use href="#i-pago"/></svg>Pagos</button>
     <button data-t="imov"><svg aria-hidden="true"><use href="#i-imov"/></svg>Imóveis</button>
@@ -175,7 +175,10 @@ const banco=b=>b.replace(' Econômica Federal','');
 const seta='<svg class="seta" aria-hidden="true"><use href="#seta"/></svg>';
 const dias=s=>Math.round((new Date(s+'T00:00:00')-new Date().setHours(0,0,0,0))/864e5);
 const prazo=s=>{const n=dias(s);return n<0?'Vencida há '+(-n)+(n===-1?' dia':' dias'):n===0?'Vence hoje':n===1?'Amanhã':'Em '+n+' dias'};
+// guarda o menu aberto: puxar para atualizar recarrega a página e tem que voltar no mesmo lugar
 let pessoa='Todos',aba='prox',ano=null;
+try{const m=JSON.parse(sessionStorage.getItem('ipe_menu'))||{};if(['prox','cont','pago','imov'].includes(m.aba))aba=m.aba;pessoa=m.pessoa||pessoa;ano=m.ano||null}catch{}
+const guardaMenu=()=>{try{sessionStorage.setItem('ipe_menu',JSON.stringify({aba,pessoa,ano}))}catch{}};
 const ops=()=>D.ops.filter(o=>pessoa==='Todos'||o.pessoa===pessoa);
 const parc=pago=>ops().flatMap(o=>o.parcelas.filter(p=>p.pago===pago).map(p=>({...p,o}))).sort((a,b)=>a.venc<b.venc?-1:a.venc>b.venc?1:0);
 const l=(a,b,c='')=>b?`<div class="${c}"><dt>${a}</dt><dd>${esc(b)}</dd></div>`:'';
@@ -214,7 +217,7 @@ function desenha(){
     const x=D.imoveis.filter(i=>pessoa==='Todos'||i.donos.some(d=>d[0]===pessoa)),t=a=>a.reduce((s,i)=>s+i.area,0);
     if(x.length)h=`<div class="quadro" style="margin-top:0;padding-bottom:16px"><div class="tot"><span>${x.length} matrículas</span><b>${ha(t(x))}</b></div></div>`;
     [...new Set(x.map(i=>i.municipio))].forEach(m=>{const g=x.filter(i=>i.municipio===m);
-      h+=`<h4><span>${esc(m)}</span><span>${ha(t(g))}</span></h4><div class="im">`+g.map(i=>`<details><summary><span><b>M-${i.matricula}</b> ${esc(i.fazenda)}</span><span>${ha(i.area)}</span>${seta}</summary><dl>${i.donos.map(d=>l(esc(d[0]),d[1]+'%')).join('')}</dl></details>`).join('')+'</div>'});
+      h+=`<h4><span>${esc(m)}</span><span>${ha(t(g))}</span></h4><div class="im">`+g.map(i=>`<details><summary><span><b>M-${i.matricula}</b> ${esc(i.fazenda)}</span><span>${ha(i.area)}</span>${seta}</summary><dl>${i.donos.map(d=>l(esc(d[0]),d[1]+'%')).join('')}${i.certidao?l('Certidão mais recente',dt(i.certidao)):''}</dl></details>`).join('')+'</div>'});
     if(!x.length)h='<p class="nota">Nenhum imóvel no nome de '+esc(pessoa)+'. '+esc(D.sem_imovel)+'</p>';
   }else{
     const ps=parc(true).reverse();
@@ -224,7 +227,7 @@ function desenha(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.a)ano=d.a;else if(d.p)pessoa=d.p;else if(d.t){aba=d.t}else return;
-  desenha();if(!d.a)scrollTo(0,0)});
+  guardaMenu();desenha();if(!d.a)scrollTo(0,0)});
 
 // ---------- nuvem: só responde com a chave deste aparelho
 async function rpc(nome,corpo){
