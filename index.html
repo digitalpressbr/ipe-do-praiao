@@ -266,7 +266,7 @@ function telaCapa(){
   $('#instalar').hidden=!inst;$('#login').hidden=inst||!!chave;
   if(inst){
     const ic='<svg aria-hidden="true"><use href="#i-comp"/></svg>';
-    $('#passos').innerHTML=(iphone?[`<span>Toque em <b>Compartilhar</b> ${ic}. Se não aparecer, toque antes nos três pontinhos.</span>`,'<span>Escolha <b>Adicionar à Tela de Início</b>.</span>','<span>Toque em <b>Adicionar</b> e abra pelo ícone novo.</span>']
+    $('#passos').innerHTML=(iphone?[`<span>Toque em <b>Compartilhar</b> ${ic}. Se não aparecer, toque antes nos três pontinhos.</span>`,'<span>Escolha <b>Adicionar à Tela de Início</b>.</span>','<span>Toque em <b>Adicionar</b>, abra pelo ícone novo e digite o código.</span>']
       :convite?['<span>Toque em <b>Instalar no celular</b>.</span>','<span>Abra pelo ícone novo e digite o código.</span>']
       :['<span>Toque nos <b>três pontinhos</b> do Chrome.</span>','<span>Escolha <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</span>','<span>Abra pelo ícone novo e digite o código.</span>']).map(x=>'<li>'+x+'</li>').join('');
     $('#btInstalar').hidden=!convite;
