@@ -135,6 +135,30 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-w
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border-radius:12px;font-weight:650;font-size:13px;color:var(--cinza)}
 nav svg{width:24px;height:24px} nav button.on{color:var(--dinheiro);font-weight:800}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* sininho */
+@media(max-width:400px){#btGuia{font-size:0;gap:0;padding:0 12px}}
+#sino{flex:none;position:relative;width:46px;height:46px;border-radius:50%;background:var(--claro);color:var(--verde);display:grid;place-items:center}
+#sino svg{width:23px;height:23px;transform-origin:50% 12%}
+#sino b{position:absolute;top:-3px;right:-3px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:#c8321c;color:#fff;font-size:12.5px;font-weight:800;line-height:21px;text-align:center;box-shadow:0 0 0 2px var(--papel)}
+@keyframes balanca{0%,60%,100%{transform:rotate(0)}8%{transform:rotate(17deg)}18%{transform:rotate(-15deg)}28%{transform:rotate(11deg)}38%{transform:rotate(-8deg)}48%{transform:rotate(4deg)}}
+#sino.tem svg{animation:balanca 2.6s ease-in-out 4}
+#avisos{position:fixed;inset:auto 0 0;width:100%;max-width:480px;max-height:86dvh;overflow-y:auto;margin:0 auto;border:0;border-radius:22px 22px 0 0;background:var(--papel);color:var(--tinta);padding:22px 20px calc(env(safe-area-inset-bottom) + 18px)}
+#avisos::backdrop{background:rgba(21,35,28,.45)}
+#avisos h2{font-size:21px;font-weight:800;margin-bottom:8px}
+.av{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:center;width:100%;padding:14px 0;border-top:1px solid var(--linha)}
+.av i{width:9px;height:9px;border-radius:50%;background:transparent}.av.novo i{background:#c8321c}
+.av b{display:block;font-weight:750;line-height:1.3}.av span span{display:block;color:var(--cinza);font-size:14px;line-height:1.4}
+.av em{font-style:normal;font-size:12.5px;font-weight:700;background:var(--claro);color:#0a5938;border-radius:20px;padding:2px 10px}
+#ativa{width:100%;text-align:center;background:var(--dinheiro);color:#fff;font-weight:750;border-radius:13px;padding:14px;margin-top:12px}
+#ver{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--fundo)}
+#ver[open]{display:flex;flex-direction:column}
+#ver header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--papel);border-bottom:1px solid var(--linha);font-weight:750}
+#ver header button{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;color:var(--dinheiro);font-weight:750}
+#ver header .seta{transform:rotate(90deg)}
+#ver iframe{flex:1;width:100%;border:0}
+@media(prefers-reduced-motion:reduce){#sino.tem svg{animation:none}}
+.av:disabled{opacity:.5}
+#ver .nota{padding:24px;text-align:center}
 </style>
 </head>
 <body>
@@ -147,6 +171,7 @@ nav svg{width:24px;height:24px} nav button.on{color:var(--dinheiro);font-weight:
   </symbol>
   <symbol id="i-inst" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.500" width="12" height="19" rx="2.800"/><path d="M12 7v7M9 11.500l3 3 3-3M10.500 18.300h3"/></g></symbol>
   <symbol id="i-comp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6v12h12V9h-2M12 15V3M8.500 6.500L12 3l3.500 3.500"/></g></symbol>
+  <symbol id="i-sino" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10zM10 20a2.200 2.200 0 0 0 4 0"/></g></symbol>
   <symbol id="seta" viewBox="0 0 20 20"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-prox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
   <symbol id="i-cont" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6"/></g></symbol>
@@ -182,9 +207,12 @@ nav svg{width:24px;height:24px} nav button.on{color:var(--dinheiro);font-weight:
   <button class="leve" id="btFecha">Fechar</button>
 </dialog>
 
+<dialog id="avisos" aria-labelledby="avT"><h2 id="avT">Avisos</h2><div id="avL"></div>
+  <button id="ativa" hidden>Ativar avisos no celular</button><p class="nota" id="avN" role="status"></p><button class="leve" id="avF">Fechar</button></dialog>
+<dialog id="ver" aria-labelledby="verT"><header><button id="verF"><svg class="seta" aria-hidden="true"><use href="#seta"/></svg>Voltar</button><span id="verT"></span></header><p class="nota" id="verP"></p></dialog>
 <div id="app" hidden>
   <div class="puxa" id="puxa" role="status"></div>
-  <header class="topo"><svg class="marca" aria-hidden="true"><use href="#marca"/></svg><div><h2>Ipê do Praião</h2><small id="atual"></small></div><button id="btGuia" hidden><svg aria-hidden="true"><use href="#i-inst"/></svg>Instalar</button></header>
+  <header class="topo"><svg class="marca" aria-hidden="true"><use href="#marca"/></svg><div><h2>Ipê do Praião</h2><small id="atual"></small></div><button id="btGuia" hidden><svg aria-hidden="true"><use href="#i-inst"/></svg>Instalar</button><button id="sino" hidden><svg aria-hidden="true"><use href="#i-sino"/></svg><b hidden></b></button></header>
   <div class="filtro" id="filtro"></div>
   <main id="lista"></main>
   <footer class="dp"><img alt=""><span>Desenvolvido por Digital Press BR</span></footer>
@@ -283,7 +311,7 @@ function abrirApp(){
   const nv=lst();if(ab.length===nv.length)nv.forEach((e,i)=>{e.open=ab[i]});
   scrollTo(0,y);
 }
-function sair(aviso){chave=null;D=null;gravar(K,null);gravar(G,null);$('#app').hidden=true;$('#capa').hidden=false;telaCapa();$('#erro').textContent=aviso||''}
+function sair(aviso){limpaAvisos();chave=null;D=null;gravar(K,null);gravar(G,null);$('#app').hidden=true;$('#capa').hidden=false;telaCapa();$('#erro').textContent=aviso||''}
 async function atualizar(){
   if(!chave||ocupado)return;
   let certo=true;ocupado=true;document.body.classList.add('giro');
@@ -297,13 +325,14 @@ async function atualizar(){
     if(D){if($('#app').hidden)abrirApp();$('#atual').textContent='Sem internet. Mostrando a última atualização.';diaTela=''}
     else{$('#login').hidden=true;$('#capa p').textContent='Sem internet. Tentando de novo...'}
   }finally{ocupado=false;document.body.classList.remove('giro')}
+  if(certo)avisos();
   return certo;
 }
 // puxar para baixo: busca os dados sem recarregar a página, então o menu, a pessoa e o que está aberto não mudam
 {
   const p=$('#puxa'),LIM=70;let y0=null,x0=0,d=0,preso=false;
   const mostra=(t,y)=>{p.textContent=t;p.style.transform=`translate(-50%,${y}px)`},some=()=>{p.classList.add('solta');p.style.transform=''};
-  addEventListener('touchstart',e=>{y0=!$('#app').hidden&&!$('#guia').open&&!preso&&scrollY<=0&&e.touches.length===1?e.touches[0].clientY:null;x0=e.touches[0].clientX;d=0},{passive:true});
+  addEventListener('touchstart',e=>{y0=!$('#app').hidden&&!$('dialog[open]')&&!preso&&scrollY<=0&&e.touches.length===1?e.touches[0].clientY:null;x0=e.touches[0].clientX;d=0},{passive:true});
   addEventListener('touchmove',e=>{
     if(y0===null)return;
     const y=e.touches[0].clientY-y0,x=Math.abs(e.touches[0].clientX-x0);
@@ -402,6 +431,72 @@ $('#btGuia').addEventListener('click',async()=>{
 $('#btFecha').addEventListener('click',()=>$('#guia').close());
 $('#guia').addEventListener('click',e=>{if(e.target.id==='guia')e.target.close()});
 $('#guia').addEventListener('close',()=>{tLimpa=setTimeout(limpaEnd,6e5)});   // 10 min: dá tempo de quem fechou antes de adicionar
+
+// ---------- sininho: só aparece para quem já recebeu algum aviso
+const VAPID='BKMrW9KMzH4DjGS4Mc6v46U0rr2j01M2syy8MDpR01Y-ZBPbkcw4bdE-hoHHV09GhE7CiZryuLL36StOFdAS0WI';
+let AV=[],vistos=null,buscando=false,som=null,abreLista=location.hash==='#avisos';
+if(abreLista)history.replaceState(null,'',location.pathname);
+const novos=()=>AV.filter(a=>!a.lido).length,podePush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function sino(balanca){
+  const n=novos(),b=$('#sino'),k=b.querySelector('b');
+  b.hidden=!AV.length;k.hidden=!n;k.textContent=n;b.setAttribute('aria-label',n?n+(n===1?' aviso novo':' avisos novos'):'Avisos');
+  if(!n)b.classList.remove('tem');else if(balanca){b.classList.remove('tem');void b.offsetWidth;b.classList.add('tem')}
+  (n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.())?.catch?.(()=>{});
+  $('#avL').innerHTML=AV.map(a=>`<button class="av${a.lido?'':' novo'}" data-av="${a.id}"><i></i><span><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span><span>${new Date(a.em).toLocaleDateString('pt-BR')}</span></span><em>${a.tipo==='pdf'?'PDF':'Painel'}</em></button>`).join('');
+}
+function limpaAvisos(){AV=[];vistos=null;document.querySelectorAll('#avisos,#ver').forEach(d=>d.open&&d.close());sino()}
+async function avisos(){
+  if(!chave||buscando)return;buscando=true;
+  try{
+    const r=await rpc('ipe_avisos_lista',{p_chave:chave});
+    if(Array.isArray(r)&&chave){
+      const chegou=r.some(a=>!a.lido&&!vistos?.has(a.id)),primeira=!vistos;
+      if(chegou||JSON.stringify(r)!==JSON.stringify(AV)){AV=r;sino(chegou);if(chegou&&!primeira)toque()}
+      vistos=new Set(r.map(a=>a.id));
+      if(abreLista&&AV.length){abreLista=false;abreAvisos()}
+    }
+  }catch{}finally{buscando=false}
+}
+// o som só sai com o aplicativo aberto e depois do 1º toque na tela (regra do celular); fechado, quem toca é o próprio celular
+addEventListener('pointerdown',()=>{try{som??=new AudioContext();som.resume()}catch{}});
+function toque(){if(som?.state!=='running')return;[[880,0],[1318.5,.14]].forEach(([f,t])=>{const o=som.createOscillator(),g=som.createGain(),q=som.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(.0001,q);g.gain.exponentialRampToValueAtTime(.22,q+.015);g.gain.exponentialRampToValueAtTime(.0001,q+.55);o.connect(g).connect(som.destination);o.start(q);o.stop(q+.6)})}
+function abreAvisos(){if($('dialog[open]'))return;$('#sino').classList.remove('tem');botaoPush();$('#avisos').showModal()}
+$('#sino').addEventListener('click',abreAvisos);
+$('#avF').addEventListener('click',()=>$('#avisos').close());
+$('#avisos').addEventListener('click',async e=>{
+  if(e.target.id==='avisos')return e.target.close();
+  const b=e.target.closest('[data-av]');if(!b)return;
+  const a=AV.find(x=>x.id===+b.dataset.av),v=$('#ver');
+  $('#avisos').close();$('#verT').textContent=a.titulo;$('#verP').hidden=false;$('#verP').textContent='Abrindo...';v.querySelector('iframe')?.remove();v.showModal();
+  try{
+    const h=await rpc('ipe_aviso_abrir',{p_chave:chave,p_id:a.id});
+    if(!v.open)return;
+    if(!h){$('#verP').textContent='Este aviso não está mais disponível.';return}
+    a.lido=true;sino();$('#verP').hidden=true;
+    const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.title=a.titulo;f.srcdoc=h;v.append(f);
+  }catch{$('#verP').textContent='Sem internet. Volte e tente de novo.'}
+});
+$('#verF').addEventListener('click',()=>$('#ver').close());
+$('#ver').addEventListener('close',()=>$('#ver iframe')?.remove());
+function botaoPush(){
+  const p=podePush?Notification.permission:'';$('#ativa').hidden=!podePush||p==='denied'||(p==='granted'&&!!ler('ipe_push'));
+  $('#avN').textContent=p==='denied'?'Os avisos estão bloqueados nos ajustes do celular.':'';
+}
+async function assina(){
+  const g=await navigator.serviceWorker.ready;
+  const s=await g.pushManager.getSubscription()||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
+  const j=s.toJSON(),marca=chave.slice(0,8)+j.endpoint;if(ler('ipe_push')===marca)return;
+  if(!await rpc('ipe_push_salvar',{p_chave:chave,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}))throw Error();
+  gravar('ipe_push',marca);
+}
+$('#ativa').addEventListener('click',async e=>{
+  const b=e.currentTarget;b.disabled=true;
+  try{if(await Notification.requestPermission()==='granted'){await assina();botaoPush();$('#avN').textContent='Pronto. Os avisos vão chegar neste celular.'}else botaoPush()}
+  catch{$('#avN').textContent='Não deu para ativar agora. Tente de novo.'}
+  b.disabled=false;
+});
+if(podePush&&chave&&Notification.permission==='granted')assina().catch(()=>{});
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='avisos'){abreLista=true;avisos()}});
 
 telaCapa();
 if(chave&&D)abrirApp();
