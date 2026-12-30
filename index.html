@@ -85,6 +85,15 @@ main h3{font-size:16px;font-weight:750;margin:24px 2px 10px}
 
 .quadro{background:var(--papel);border-radius:18px;padding:16px 18px 12px;margin-top:12px}
 .quadro .tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.quadro .tot{align-items:flex-start}
+main .quadro .tot b{white-space:nowrap}
+@media(max-width:350px){main .quadro .tot{flex-wrap:wrap}}
+/* filtro por banco: o texto pequeno é o que se vê; a lista do celular fica por cima, transparente, em 16px para o iPhone não dar zoom */
+.fb{position:relative;display:flex;align-items:center;gap:6px;width:max-content;min-height:32px;margin-bottom:-6px;border-radius:8px}
+.quadro .tot .fb span{color:var(--dinheiro);font-size:14px;font-weight:650}
+.fb .seta{width:14px;height:14px}
+.fb select{position:absolute;inset:-4px -10px;width:calc(100% + 20px);height:calc(100% + 8px);opacity:0;font-size:16px;cursor:pointer}
+.fb:has(select:focus-visible){outline:3px solid var(--ouro)}
 .quadro .tot span{color:var(--cinza)} .quadro .tot b{font-size:21px;font-weight:800;letter-spacing:-.01em}
 .anos{display:flex;align-items:flex-end;gap:7px;height:104px;margin-top:12px}
 .ano{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;padding:0;min-width:0}
@@ -202,9 +211,9 @@ const seta='<svg class="seta" aria-hidden="true"><use href="#seta"/></svg>';
 const dias=s=>Math.round((new Date(s+'T00:00:00')-new Date().setHours(0,0,0,0))/864e5);
 const prazo=s=>{const n=dias(s);return n<0?'Vencida há '+(-n)+(n===-1?' dia':' dias'):n===0?'Vence hoje':n===1?'Amanhã':'Em '+n+' dias'};
 // guarda o menu aberto: se a página recarregar, volta no mesmo lugar (depois de 30 minutos, abre em Vencimentos)
-let pessoa='Todos',aba='prox',ano=null;
-try{const m=JSON.parse(ler('ipe_menu'))||{};if(Date.now()-m.em<18e5&&['prox','cont','pago','imov'].includes(m.aba)){aba=m.aba;pessoa=!D||m.pessoa==='Todos'||D.pessoas.includes(m.pessoa)?m.pessoa:'Todos';ano=m.ano}}catch{}
-const guardaMenu=()=>gravar('ipe_menu',JSON.stringify({aba,pessoa,ano,em:Date.now()}));
+let pessoa='Todos',aba='prox',ano=null,bancoSel='';
+try{const m=JSON.parse(ler('ipe_menu'))||{};if(Date.now()-m.em<18e5&&['prox','cont','pago','imov'].includes(m.aba)){aba=m.aba;pessoa=!D||m.pessoa==='Todos'||D.pessoas.includes(m.pessoa)?m.pessoa:'Todos';ano=m.ano;bancoSel=m.banco||''}}catch{}
+const guardaMenu=()=>gravar('ipe_menu',JSON.stringify({aba,pessoa,ano,banco:bancoSel,em:Date.now()}));
 const ops=()=>D.ops.filter(o=>pessoa==='Todos'||o.pessoa===pessoa);
 const parc=pago=>ops().flatMap(o=>o.parcelas.filter(p=>p.pago===pago).map(p=>({...p,o}))).sort((a,b)=>a.venc<b.venc?-1:a.venc>b.venc?1:0);
 const l=(a,b,c='')=>b?`<div class="${c}"><dt>${a}</dt><dd>${esc(b)}</dd></div>`:'';
@@ -228,12 +237,13 @@ function desenha(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===aba));
   let h='';
   if(aba==='prox'){
-    const ps=parc(false),anos=[...new Set(D.ops.flatMap(o=>o.parcelas.filter(p=>!p.pago).map(p=>p.venc.slice(0,4))))].sort();
+    const bs=[...new Set(parc(false).map(p=>p.o.banco))].sort();if(!bs.includes(bancoSel))bancoSel='';
+    const ps=parc(false).filter(p=>!bancoSel||p.o.banco===bancoSel),anos=[...new Set(D.ops.flatMap(o=>o.parcelas.filter(p=>!p.pago).map(p=>p.venc.slice(0,4))))].sort();
     const soma=Object.fromEntries(anos.map(a=>[a,0]));ps.forEach(p=>soma[p.venc.slice(0,4)]+=p.valor);
     if(!anos.includes(ano))ano=anos[0];
     const max=Math.max(1,...Object.values(soma)),px=ps[0],lst=ps.filter(p=>p.venc.startsWith(ano));
     if(px)h+=`<div class="prox"><div class="r"><span>Próximo pagamento</span><b>${prazo(px.venc)}</b></div><div class="grande">${val(px.valor)}</div><p>${dt(px.venc)} · ${esc(px.o.titulo)}<br>${esc(px.o.pessoa)} · ${esc(banco(px.o.banco))}</p></div>`;
-    h+=`<div class="quadro"><div class="tot"><span>Total de ${ano}</span><b>${rs(soma[ano])}</b></div><div class="anos">${anos.map(a=>`<button class="ano ${a===ano?'on':''}" data-a="${a}" aria-label="${a}: ${rs(soma[a])}"><i style="height:${Math.round(soma[a]/max*66)}px"></i><b>${a}</b></button>`).join('')}</div></div>`;
+    h+=`<div class="quadro"><div class="tot"><div><span>Total de ${ano}</span>${bs.length>1?`<label class="fb"><span>${bancoSel?esc(banco(bancoSel)):'Todos os bancos'}</span>${seta}<select id="fBanco" aria-label="Filtrar por banco"><option value="">Todos os bancos</option>${bs.map(b=>`<option value="${esc(b)}"${b===bancoSel?' selected':''}>${esc(banco(b))}</option>`).join('')}</select></label>`:''}</div><b>${rs(soma[ano])}</b></div><div class="anos">${anos.map(a=>`<button class="ano ${a===ano?'on':''}" data-a="${a}" aria-label="${a}: ${rs(soma[a])}"><i style="height:${Math.round(soma[a]/max*66)}px"></i><b>${a}</b></button>`).join('')}</div></div>`;
     h+=`<h3>Vencimentos de ${ano}</h3>`+(lst.map(p=>linha(p.o,`${dt(p.venc)} · ${esc(p.o.pessoa)}`+(p.o.renegociacao?'<br>'+esc(p.o.programa)+(p.juros===p.valor?' · só juros':''):''),val(p.valor))).join('')||'<p class="nota">Nenhum vencimento neste ano.</p>');
     h+='<p class="nota">Valores estimados, já com os juros. O valor exato sai no extrato do banco.</p>';
   }else if(aba==='cont'){
@@ -254,6 +264,8 @@ function desenha(){
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.a)ano=d.a;else if(d.p)pessoa=d.p;else if(d.t){aba=d.t}else return;
   guardaMenu();desenha();if(!d.a)scrollTo(0,0)});
+
+document.addEventListener('change',e=>{if(e.target.id!=='fBanco')return;bancoSel=e.target.value;guardaMenu();desenha()});
 
 // ---------- nuvem: só responde com a chave deste aparelho
 async function rpc(nome,corpo){
