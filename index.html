@@ -157,7 +157,7 @@ nav svg{width:24px;height:24px} nav button.on{color:var(--dinheiro);font-weight:
 #ver header .seta{transform:rotate(90deg)}
 #ver iframe{flex:1;width:100%;border:0}
 @media(prefers-reduced-motion:reduce){#sino.tem svg{animation:none}}
-.av:disabled{opacity:.5}
+.av u{text-decoration:none}.av.novo u{color:#b02c17;font-weight:750}.av:not(.novo) b{font-weight:600;color:var(--cinza)}
 #ver .nota{padding:24px;text-align:center}
 </style>
 </head>
@@ -442,7 +442,7 @@ function sino(balanca){
   b.hidden=!AV.length;k.hidden=!n;k.textContent=n;b.setAttribute('aria-label',n?n+(n===1?' aviso novo':' avisos novos'):'Avisos');
   if(!n)b.classList.remove('tem');else if(balanca){b.classList.remove('tem');void b.offsetWidth;b.classList.add('tem')}
   (n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.())?.catch?.(()=>{});
-  $('#avL').innerHTML=AV.map(a=>`<button class="av${a.lido?'':' novo'}" data-av="${a.id}"><i></i><span><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span><span>${new Date(a.em).toLocaleDateString('pt-BR')}</span></span><em>${a.tipo==='pdf'?'PDF':'Painel'}</em></button>`).join('');
+  $('#avL').innerHTML=AV.map(a=>`<button class="av${a.lido?'':' novo'}" data-av="${a.id}"><i></i><span><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span><span>${new Date(a.em).toLocaleDateString('pt-BR')} · <u>${a.lido?'Lido':'Não lido'}</u></span></span><em>${a.tipo==='pdf'?'PDF':'Painel'}</em></button>`).join('');
 }
 function limpaAvisos(){AV=[];vistos=null;document.querySelectorAll('#avisos,#ver').forEach(d=>d.open&&d.close());sino()}
 async function avisos(){
